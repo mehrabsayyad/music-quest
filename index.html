@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1410">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Music Quest</title>
+  <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body data-theme="forest">
+  <header class="top">
+    <div class="level-ring" id="levelRing" style="--pct:0">
+      <div class="ring-inner">
+        <span id="level">1</span>
+        <small>سطح</small>
+      </div>
+    </div>
+    <div class="rank-info">
+      <div class="brand">Music Quest</div>
+      <div id="rank">تازه‌کار</div>
+      <div class="mini-xp">
+        <div class="mini-xp-bar"><div id="xpFill"></div></div>
+        <span id="xpText">۰ XP تا سطح بعد</span>
+      </div>
+    </div>
+    <div class="wallets">
+      <div class="chip coins" title="سکه">🪙<span id="coins">0</span></div>
+      <div class="chip fire" title="روزهای پیاپی">🔥<span id="streak">0</span></div>
+    </div>
+  </header>
+
+  <main id="views">
+    <div class="view active" id="view-player">
+      <section class="player">
+        <div class="cover" id="cover">
+          <img class="disc-art" id="coverArt" alt="">
+          <div class="disc-note" id="coverNote">♪</div>
+        </div>
+
+        <div class="now-row">
+          <div class="track-title" id="trackTitle">هیچ آهنگی انتخاب نشده</div>
+          <div class="eq" id="eq"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="track-meta" id="trackMeta">یک آهنگ اضافه کن و پخش کن</div>
+
+        <div class="seek-row">
+          <span id="curTime">0:00</span>
+          <input type="range" id="seek" min="0" max="0" value="0" step="0.1">
+          <span id="durTime">0:00</span>
+        </div>
+
+        <div class="controls">
+          <button id="prev" type="button" class="skip" aria-label="قبلی">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M17.4 5h2.2v14h-2.2z"/></svg>
+          </button>
+          <button id="playPause" class="play-btn" type="button" aria-label="پخش">
+            <svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.52.85l10.9-6.9a1 1 0 0 0 0-1.7L9.52 4.25A1 1 0 0 0 8 5.1z"/></svg>
+            <svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.6" y="5" width="4" height="14" rx="1.8"/><rect x="13.4" y="5" width="4" height="14" rx="1.8"/></svg>
+          </button>
+          <button id="next" type="button" class="skip" aria-label="بعدی">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5l-9 7 9 7z"/><path d="M4.4 5h2.2v14H4.4z"/></svg>
+          </button>
+        </div>
+
+        <div id="playerStatus" class="player-status"></div>
+        <audio id="audio" preload="metadata" playsinline></audio>
+      </section>
+
+      <section class="garden-card">
+        <div class="row-between">
+          <h2>باغ من</h2>
+          <span id="gardenCount" class="count"></span>
+        </div>
+        <div class="garden-scene" id="gardenScene">
+          <div class="garden-sun"></div>
+          <div class="garden-hill back"></div>
+          <div class="garden-hill front"></div>
+          <div class="garden-trees" id="gardenTrees"></div>
+        </div>
+        <div class="grow-info">
+          <div class="grow-top">
+            <span id="growStage">نهال جدید با پخش موزیک رشد می‌کند</span>
+            <span id="growTime" class="count"></span>
+          </div>
+          <div class="grow-bar"><div id="growFill"></div></div>
+          <div id="growHint" class="grow-hint">دکمه‌ی پخش را بزن تا یک دانه کاشته شود</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="view" id="view-quests">
+      <section>
+        <h2>مأموریت‌های امروز <span id="questCount" class="count"></span></h2>
+        <p class="hint">سه مأموریت هر روز نیمه‌شب نو می‌شوند. جایزه‌ی هرکدام را با دکمه‌ی «دریافت» بگیر؛ مأموریت نگرفته فردا از بین می‌رود.</p>
+        <ul id="quests" class="grid"></ul>
+      </section>
+    </div>
+
+    <div class="view" id="view-playlist">
+      <section class="pl-card">
+        <div class="pl-hero">
+          <div class="pl-art" id="plArt" data-count="0"></div>
+          <div class="pl-meta">
+            <div class="pl-label">پلی‌لیست من</div>
+            <div id="plCount" class="pl-count">هنوز آهنگی نیست</div>
+          </div>
+        </div>
+
+        <div class="pl-actions">
+          <button id="playAllBtn" type="button" class="pl-play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.52.85l10.9-6.9a1 1 0 0 0 0-1.7L9.52 4.25A1 1 0 0 0 8 5.1z"/></svg>
+            پخش همه
+          </button>
+          <button id="addBtn" type="button" class="pl-add">+ افزودن آهنگ</button>
+        </div>
+
+        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" multiple hidden>
+        <ul id="playlist" class="tracklist"></ul>
+        <p class="hint">mp3 و m4a حتماً پخش می‌شوند و کاور آلبومشان روی صفحه‌ی پخش نمایش داده می‌شود. آهنگ‌ها روی همین دستگاه ذخیره می‌شوند و بعد از بستن و باز کردن اپ در لیست می‌مانند. فایل video (مثل mp4 یا avi) ممکن است صدا داشته باشد، اما برای موزیک بهتر است فایل صوتی انتخاب کنی.</p>
+      </section>
+    </div>
+
+    <div class="view" id="view-artists">
+      <section>
+        <h2>دنبال‌کردن خواننده‌ها</h2>
+        <form id="followForm" class="follow-form">
+          <input id="artistInput" type="text" placeholder="اسم خواننده یا بند…" autocomplete="off" spellcheck="false">
+          <button type="submit">دنبال کردن</button>
+        </form>
+        <ul id="artistChips" class="chips"></ul>
+      </section>
+
+      <section>
+        <div class="row-between">
+          <h2>تازه‌ترین انتشارها</h2>
+          <button id="refreshBtn" type="button" class="small">بروزرسانی</button>
+        </div>
+        <p id="newStatus" class="new-status"></p>
+        <ul id="newReleases" class="release-list"></ul>
+        <p class="hint">برای شنیدن، دکمه‌ی «تلگرام» را بزن: نام خواننده و آهنگ آماده می‌شود و ربات @spotifysavesbot با همان پیام باز می‌شود — فقط دکمه‌ی ارسال را بزن.</p>
+      </section>
+    </div>
+
+    <div class="view" id="view-podcasts">
+      <section>
+        <h2>پادکست‌هایی که دنبال می‌کنی</h2>
+        <form id="podcastForm" class="follow-form">
+          <input id="podcastInput" type="text" placeholder="اسم پادکست…" autocomplete="off" spellcheck="false">
+          <button type="submit">دنبال کردن</button>
+        </form>
+        <ul id="podcastChips" class="chips"></ul>
+
+        <div id="castboxEditor" class="link-editor" hidden>
+          <div id="castboxFor" class="link-title"></div>
+          <input id="castboxInput" type="url" placeholder="https://castbox.fm/channel/…" autocomplete="off" spellcheck="false">
+          <p class="link-hint">لینک کست‌باکسِ همین پادکست را از اپ کست‌باکس کپی کن و اینجا بچسبان. یک‌بار که ذخیره شود، دکمه‌ی «کست‌باکس» هر قسمت تازه همین لینک را برای ربات می‌فرستد.</p>
+          <div class="link-actions">
+            <button id="castboxSave" type="button">ذخیره</button>
+            <button id="castboxCancel" type="button" class="link-ghost">بستن</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="row-between">
+          <h2>قسمت‌های تازه</h2>
+          <button id="podcastRefreshBtn" type="button" class="small">بروزرسانی</button>
+        </div>
+        <p id="podcastStatus" class="new-status"></p>
+        <ul id="podcastEpisodes" class="release-list"></ul>
+        <p class="hint">دکمه‌ی «کست‌باکس» لینک کست‌باکسِ همان قسمت را آماده می‌کند و ربات @castboxtomp3bot را با آن باز می‌کند — فقط دکمه‌ی ارسال را بزن.</p>
+      </section>
+    </div>
+
+    <div class="view" id="view-collection">
+      <section>
+        <h2>تم‌های آرام <span class="count">با سکه</span></h2>
+        <ul id="shop" class="grid"></ul>
+      </section>
+
+      <section>
+        <h2>نشان‌ها <span id="badgeCount" class="count"></span></h2>
+        <ul id="badges" class="grid"></ul>
+      </section>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" data-view="player"><span>🎵</span>پخش</button>
+    <button type="button" class="tab" data-view="quests"><span>🎯</span>مأموریت<i class="dot" id="questDot" hidden></i></button>
+    <button type="button" class="tab" data-view="playlist"><span>📃</span>پلی‌لیست</button>
+    <button type="button" class="tab" data-view="artists"><span>🔔</span>جدیدها<i class="dot" id="newDot" hidden></i></button>
+    <button type="button" class="tab" data-view="podcasts"><span>🎙️</span>پادکست<i class="dot" id="podcastDot" hidden></i></button>
+    <button type="button" class="tab" data-view="collection"><span>🎨</span>مجموعه</button>
+  </nav>
+
+  <div id="toast"></div>
+  <script src="covers.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
